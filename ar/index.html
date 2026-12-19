@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a1124">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Fórmulas de Gestión">
+<title>Calculadora de bonos · Fórmulas de Gestión</title>
+<style>
+:root{--bg:#0a1124;--card:rgba(255,255,255,.06);--line:rgba(255,255,255,.12);--tx:#eef2ff;--mu:#9aa7c7;--gold:#f6c453;--gold2:#ffe09a;--teal:#34d3c0;--red:#ff7a8a;--r:18px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;overflow-x:hidden}
+img,svg{max-width:100%}
+.grid>*,.sum>*,.tools>*,.f,.kpi,.card,.p,.esc,.wrap{min-width:0}
+.in input,.nm,input,select{min-width:0;max-width:100%}
+body{margin:0;overflow-x:hidden;width:100%;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--tx);min-height:100vh;padding-bottom:92px;
+background:radial-gradient(900px 520px at 85% -8%,#22398a 0%,transparent 60%),radial-gradient(800px 480px at -10% 6%,#0e5560 0%,transparent 55%),var(--bg);background-attachment:fixed}
+.wrap{max-width:560px;margin:0 auto;padding:14px 14px 0}
+.top{display:flex;align-items:center;gap:10px;padding:6px 2px 4px}
+.logo{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,var(--gold),#e48f2b);display:grid;place-items:center;color:#10182f;font-weight:900;font-size:19px;box-shadow:0 6px 18px rgba(246,196,83,.35)}
+.top h1{font-size:16px;margin:0;line-height:1.15}
+.top>div:nth-child(2){min-width:0}
+.top small{color:var(--mu);font-size:12px}
+.top .sp{flex:1}
+select.mon{background:rgba(0,0,0,.3);color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:8px 8px;font-size:13px}
+.panel{display:none}
+.panel.on{display:block;animation:in .38s cubic-bezier(.2,.8,.2,1)}
+@keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin:12px 0;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.card h2{font-size:15px;margin:0 0 4px}
+.card .sub{color:var(--mu);font-size:12.5px;margin:0 0 12px;line-height:1.4}
+.hero{padding:22px 18px;background:linear-gradient(145deg,rgba(246,196,83,.16),rgba(52,211,192,.10));border-color:rgba(246,196,83,.3)}
+.hero h2{font-size:23px;line-height:1.15;margin:0 0 8px}
+.hero p{margin:0;color:#cdd6f1;font-size:14px;line-height:1.45}
+.formula{margin-top:14px;padding:12px;border-radius:14px;background:rgba(0,0,0,.28);border:1px dashed rgba(246,196,83,.5);text-align:center}
+.formula b{font-size:20px;color:var(--gold);letter-spacing:.3px}
+.formula small{display:block;color:var(--mu);margin-top:6px;font-size:12px;line-height:1.4}
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.tool{border:1px solid var(--line);border-radius:16px;padding:14px;background:var(--card);text-align:left;color:var(--tx);cursor:pointer;font:inherit;transition:transform .15s,border-color .2s}
+.tool:active{transform:scale(.97)}
+.tool:hover{border-color:var(--gold)}
+.tool .ic{font-size:22px;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:rgba(246,196,83,.14);margin-bottom:8px}
+.tool b{display:block;font-size:14px}
+.tool span{display:block;color:var(--mu);font-size:12px;margin-top:3px;line-height:1.35}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.f label{font-size:12px;color:var(--mu);display:block;margin-bottom:4px}
+.f small{display:block;color:#7f8db3;font-size:11px;margin-top:4px;line-height:1.3}
+.say{margin-top:10px;padding:10px 12px;border-radius:12px;background:rgba(52,211,192,.09);border-left:3px solid var(--teal);font-size:13px;line-height:1.45;color:#d6f7f2;transition:background .3s,border-color .3s}
+.say.no{background:rgba(255,122,138,.09);border-left-color:var(--red);color:#ffd3d8}
+.say.top{background:rgba(246,196,83,.1);border-left-color:var(--gold);color:#ffeab8}
+.in{display:flex;align-items:center;background:rgba(0,0,0,.28);border:1px solid var(--line);border-radius:12px;padding:0 10px;transition:border-color .2s,box-shadow .2s}
+.in input{flex:1;min-width:0;width:100%;background:none;border:0;color:var(--tx);font-size:16px;padding:11px 0;outline:none;font-family:inherit}
+.in span{color:var(--mu);font-size:14px;margin:0 2px}
+.in:focus-within{border-color:var(--gold);box-shadow:0 0 0 3px rgba(246,196,83,.18)}
+.p{padding:12px;border:1px solid var(--line);border-radius:14px;margin-top:10px;background:rgba(0,0,0,.16);animation:in .3s}
+.p-top{display:flex;gap:8px;align-items:center}
+.av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px;color:#10182f;background:linear-gradient(135deg,var(--teal),var(--gold));flex:none}
+.nm{flex:1;min-width:0;background:none;border:0;border-bottom:1px dashed var(--line);color:var(--tx);font-size:15px;font-weight:600;padding:6px 2px;outline:none;font-family:inherit}
+.nm:focus{border-bottom-color:var(--gold)}
+.x{background:rgba(255,122,138,.12);color:var(--red);border:0;width:32px;height:32px;border-radius:10px;font-size:18px;cursor:pointer;flex:none}
+.sw{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mu);height:100%;padding-top:18px}
+.sw input{appearance:none;-webkit-appearance:none;width:42px;height:24px;border-radius:99px;background:rgba(255,255,255,.14);position:relative;cursor:pointer;transition:background .2s;flex:none;margin:0}
+.sw input::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .2s}
+.sw input:checked{background:var(--teal)}
+.sw input:checked::after{transform:translateX(18px)}
+.res{display:flex;align-items:flex-end;justify-content:space-between;margin:12px 0 6px;gap:8px}
+.res small{color:var(--mu);font-size:11.5px;display:block}
+.pr{font-size:15px;font-weight:700}
+.big{font-size:clamp(19px,6vw,25px);overflow-wrap:anywhere;font-weight:800;color:var(--gold);letter-spacing:-.3px;text-align:right}
+.bar{height:8px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;position:relative}
+.bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--teal),var(--gold));transition:width .7s cubic-bezier(.2,.8,.2,1)}
+.bar i.bad{background:linear-gradient(90deg,#ff9a6a,var(--red))}
+.mk{position:absolute;top:-3px;bottom:-3px;width:2px;background:#fff;opacity:.85}
+.add{width:100%;margin-top:12px;background:rgba(52,211,192,.1);border:1px dashed rgba(52,211,192,.55);color:var(--teal);padding:12px;border-radius:14px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit}
+.sum{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kpi{background:rgba(0,0,0,.24);border:1px solid var(--line);border-radius:14px;padding:12px}
+.kpi small{color:var(--mu);font-size:12px;display:block}
+.kpi b{font-size:clamp(17px,5.4vw,22px);display:block;margin-top:3px;color:var(--gold);overflow-wrap:anywhere}
+.kpi.g b{color:var(--teal)}
+.warn{display:none;margin-top:10px;padding:10px 12px;border-radius:12px;background:rgba(255,122,138,.12);border:1px solid rgba(255,122,138,.4);color:#ffc2c9;font-size:12.5px;line-height:1.4}
+.warn.on{display:block}
+.verdict{border-radius:16px;padding:14px;font-weight:700;font-size:15px;display:flex;gap:10px;align-items:center;transition:background .3s,border-color .3s}
+.verdict.ok{background:rgba(52,211,192,.14);border:1px solid rgba(52,211,192,.5);color:#bff5ee}
+.verdict.no{background:rgba(255,122,138,.13);border:1px solid rgba(255,122,138,.5);color:#ffc2c9}
+.verdict .e{font-size:22px}
+.ln{display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+.ln span{color:var(--mu)}
+.ln b{text-align:right}
+.chip{display:inline-block;padding:3px 9px;border-radius:99px;font-size:12px;font-weight:700;background:rgba(246,196,83,.15);color:var(--gold)}
+.btn{background:linear-gradient(135deg,var(--gold),#e8a43a);color:#10182f;border:0;border-radius:14px;padding:13px;font-weight:800;font-size:14px;cursor:pointer;width:100%;font-family:inherit}
+.btn.gh{background:rgba(255,255,255,.07);color:var(--tx);border:1px solid var(--line);font-weight:600}
+.note{color:var(--mu);font-size:12px;line-height:1.5;margin:6px 4px}
+.esc{border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:12px;background:rgba(0,0,0,.16)}
+.esc h3{margin:0 0 10px;font-size:15px}
+.esc input.nm{font-size:15px;margin-bottom:10px;width:100%}
+.met{margin-top:12px}
+.met .t{display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px}
+.met .t span{color:var(--mu)}
+nav{position:fixed;left:0;right:0;bottom:0;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:rgba(10,17,36,.88);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);z-index:9}
+nav .in2{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+nav button{background:none;border:0;color:var(--mu);font:inherit;font-size:10.5px;padding:6px 0;border-radius:12px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;transition:color .2s,background .2s}
+nav button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav button.on{color:var(--gold);background:rgba(246,196,83,.1)}
+#toast{position:fixed;left:50%;bottom:100px;transform:translate(-50%,20px);background:#1c2a55;color:#fff;border:1px solid var(--line);padding:10px 16px;border-radius:12px;font-size:13px;opacity:0;pointer-events:none;transition:.3s;z-index:20}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+svg text{font-family:inherit}
+.dot{animation:pop .5s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="logo">F</div>
+    <div><h1>Calculadora de bonos</h1><small>Fórmulas de Gestión</small></div>
+    <div class="sp"></div>
+    <select class="mon" id="mon" aria-label="Moneda">
+      <option value="$">$ Pesos</option>
+      <option value="US$">US$ Dólares</option>
+      <option value="S/">S/ Soles</option>
+      <option value="R$">R$ Reales</option>
+      <option value="Q">Q Quetzales</option>
+      <option value="€">€ Euros</option>
+    </select>
+  </div>
+
+  <!-- INICIO -->
+  <section class="panel on" id="p-inicio">
+    <div class="card hero">
+      <h2>Calculá bonos y sueldos con el método de la guía</h2>
+      <p>Cargá tus números, cambiá cualquier dato y mirá cómo se mueve el resultado al instante. Los ejemplos que ves vienen de la guía: cambialos por los de tu negocio.</p>
+      <div class="formula"><b>Bono = MO × PV × P(R)</b>
+        <small>MO: monto objetivo · PV: parte variable · P(R): porcentaje que se paga según el resultado que logró la persona.</small></div>
+    </div>
+    <div class="tools">
+      <button class="tool" data-tab="ind"><div class="ic">🎯</div><b>Bono por tramos</b><span>Un bono individual con meta mínima, esperada, sobresaliente y tope.</span></button>
+      <button class="tool" data-tab="eq"><div class="ic">🤝</div><b>Bono de equipo</b><span>Una bolsa sobre lo que pasa la meta, repartida entre todos.</span></button>
+      <button class="tool" data-tab="com"><div class="ic">💼</div><b>Sueldo + comisión</b><span>Fijo más variable con metas y tope, en vez de comisión plana.</span></button>
+      <button class="tool" data-tab="nom"><div class="ic">🧮</div><b>Control de nómina</b><span>¿Este mes se puede pagar el bono sin ahogar la caja?</span></button>
+    </div>
+    <div class="card">
+      <h2>Cómo se usa</h2>
+      <p class="sub" style="margin-bottom:0">1. Elegí una herramienta abajo.<br>2. Cambiá los números: se guardan solos en tu teléfono.<br>3. Los porcentajes se escriben sin el signo (por ejemplo 90).<br>4. Elegí tu moneda arriba a la derecha.</p>
+    </div>
+    <button class="btn gh" id="reset">Volver a los ejemplos de la guía</button>
+    <p class="note">Es una herramienta de método. No reemplaza a tu contador ni lo que fije la ley de tu país: los bonos pueden tener cargas sociales e impuestos.</p>
+  </section>
+
+  <!-- INDIVIDUAL -->
+  <section class="panel" id="p-ind">
+    <div class="card"><h2>Reglas del bono</h2><p class="sub">Ejemplo de la guía: taller · % de trabajos entregados en el plazo prometido.</p>
+      <div class="grid" id="ind-fields"></div>
+      <div class="warn" id="ind-warn"></div>
+    </div>
+    <div class="card"><h2>Resumen</h2>
+      <div class="sum"><div class="kpi"><small>Total a pagar</small><b id="ind-tot">—</b></div><div class="kpi g"><small>Costo máximo posible</small><b id="ind-max">—</b></div></div>
+      <p class="note" id="ind-pctmax"></p>
+    </div>
+    <div class="card"><h2>Cuánto se paga según el resultado</h2><p class="sub">La curva muestra el porcentaje del bono. Cada punto es una persona.</p><div id="ind-chart"></div></div>
+    <div class="card"><h2>Personas</h2><div id="ind-list"></div><button class="add" data-act="add-ind">+ Agregar persona</button></div>
+    <button class="btn" data-act="copy-ind">Copiar resumen</button>
+  </section>
+
+  <!-- EQUIPO -->
+  <section class="panel" id="p-eq">
+    <div class="card"><h2>Reglas del bono de equipo</h2><p class="sub">Ejemplo de la guía: tienda · el equipo se lleva el 2 % de lo que pase la meta del mes.</p>
+      <div class="grid" id="eq-fields"></div></div>
+    <div class="card"><div class="verdict ok" id="eq-verdict"><span class="e">✅</span><span id="eq-vtxt">—</span></div>
+      <div class="sum" style="margin-top:12px"><div class="kpi"><small>Lo que pasó la meta</small><b id="eq-exc">—</b></div><div class="kpi g"><small>Bolsa del equipo</small><b id="eq-bolsa">—</b></div></div></div>
+    <div class="card"><h2>Reparto</h2><p class="sub">Partes iguales, o por factor de distribución (FD). El FD es opcional: usalo solo si los puestos pesan distinto y dejalo por escrito.</p>
+      <div id="eq-list"></div><button class="add" data-act="add-eq">+ Agregar persona</button></div>
+    <button class="btn" data-act="copy-eq">Copiar resumen</button>
+  </section>
+
+  <!-- COMISION -->
+  <section class="panel" id="p-com">
+    <div class="card"><h2>Sueldo fijo + variable con tramos</h2><p class="sub">Ejemplo de la guía: equipo de ventas · solo cuentan las ventas cobradas y no devueltas.</p>
+      <div class="grid" id="com-fields"></div><div class="warn" id="com-warn"></div></div>
+    <div class="card"><div class="kpi"><small>Lo máximo que puede ganar una persona (fijo + MO × tope)</small><b id="com-max">—</b></div></div>
+    <div class="card"><h2>Equipo de ventas</h2><div id="com-list"></div><button class="add" data-act="add-com">+ Agregar vendedor/a</button></div>
+    <button class="btn" data-act="copy-com">Copiar resumen</button>
+  </section>
+
+  <!-- NOMINA -->
+  <section class="panel" id="p-nom">
+    <div class="card"><h2>¿Se puede pagar el bono este mes?</h2><p class="sub">Ejemplo de la guía: la tienda en tres escenarios. Se mira cuánto pesa la nómina sobre el margen y si la caja alcanza.</p>
+      <div class="grid" id="nom-fields"></div></div>
+    <div id="nom-list"></div>
+    <button class="btn" data-act="copy-nom" style="margin-top:12px">Copiar resumen</button>
+  </section>
+</div>
+
+<nav><div class="in2">
+  <button class="on" data-tab="inicio"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/></svg>Inicio</button>
+  <button data-tab="ind"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg>Bono</button>
+  <button data-tab="eq"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.5 3-6 6-6s6 2.5 6 6M15 14.5c3 0 6 1.5 6 5"/></svg>Equipo</button>
+  <button data-tab="com"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 012-2h2a2 2 0 012 2v2M3 13h18"/></svg>Comisión</button>
+  <button data-tab="nom"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 12h2M12 12h2M16 12h0M8 16h2M12 16h2M16 16h0"/></svg>Nómina</button>
+</div></nav>
+<div id="toast"></div>
+
+<script>
+/*CORE*/
+function PR(R,mi,me,ms,t){
+  if(R<mi) return 0;
+  if(R<me) return me>mi?(R-mi)/(me-mi):1;
+  if(R<=ms) return ms>me?1+(R-me)/(ms-me)*(t-1):1;
+  return t;
+}
+function calcInd(s){
+  var mi=s.mi/100,me=s.me/100,ms=s.ms/100,tp=s.tope/100,base=s.mo*s.pv/100;
+  var rows=s.people.map(function(p){var P=PR(p.r/100,mi,me,ms,tp);return {P:P,b:base*P*(p.q?1:s.pen/100)}});
+  var tot=rows.reduce(function(a,r){return a+r.b},0);
+  return {rows:rows,tot:tot,max:base*tp*s.people.length,base:base};
+}
+function calcEq(s){
+  var exc=Math.max(0,s.res-s.meta);
+  var pagar=exc>0&&s.rec<=s.max;
+  var bolsa=pagar?exc*s.pct/100:0;
+  var sf=s.people.reduce(function(a,p){return a+(+p.f||0)},0),n=s.people.length;
+  return {exc:exc,pagar:pagar,bolsa:bolsa,razon:exc===0?'No: no se llegó a la meta':(s.rec>s.max?'No: se pasó el máximo de reclamos':'Sí, se paga'),
+    rows:s.people.map(function(p){return {ig:n?bolsa/n:0,fd:sf?bolsa*(+p.f||0)/sf:0}})};
+}
+function calcCom(s){
+  var mi=s.mi/100,me=s.me/100,ms=s.ms/100,tp=s.tope/100;
+  return {rows:s.people.map(function(p){var R=s.meta?p.v/s.meta:0,P=PR(R,mi,me,ms,tp),v=s.mo*P;return {R:R,P:P,v:v,t:s.fijo+v}}),max:s.fijo+s.mo*tp};
+}
+function calcNom(n,e){
+  var nom=(e.s+e.b)*(1+n.cargas/100),mg=e.v*(1-n.costo/100);
+  var si=e.v?nom/e.v:0,sm=mg?nom/mg:0,cob=nom?e.c/nom:0;
+  return {nom:nom,mg:mg,si:si,sm:sm,cob:cob,ok:sm<=n.lim/100&&cob>=n.cob};
+}
+/*FIN CORE*/
+
+var KEY='fg-calc-ar-v1';
+function EJ(){return {mon:'$',
+ ind:{mo:2400,pv:100,mi:80,me:90,ms:98,tope:130,pen:50,people:[{n:'Oficial A',r:76,q:1},{n:'Oficial B',r:85,q:1},{n:'Oficial C',r:94,q:1},{n:'Oficial D',r:99,q:1}]},
+ eq:{meta:600000,res:720000,pct:2,max:2,rec:1,people:[{n:'Sofía',f:1.2},{n:'Martín',f:1},{n:'Luciana',f:1.3},{n:'Tomás',f:0.8}]},
+ com:{fijo:18000,mo:9000,meta:240000,mi:80,me:100,ms:120,tope:150,people:[{n:'Vendedor 1',v:220000},{n:'Vendedor 2',v:264000},{n:'Vendedor 3',v:180000}]},
+ nom:{cargas:35,costo:50,lim:45,cob:1.2,esc:[{n:'Mes de la meta',v:600000,s:88800,b:0,c:180000},{n:'Mes bueno',v:720000,s:88800,b:2400,c:220000},{n:'Mes de estrés',v:480000,s:88800,b:0,c:130000}]}};}
+var S;
+try{S=JSON.parse(localStorage.getItem(KEY));}catch(e){S=null}
+if(!S||!S.ind||!S.eq||!S.com||!S.nom){S=EJ();}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+
+function $(id){return document.getElementById(id)}
+function num(n){if(!isFinite(n))return '—';var r=Math.round(n);return (r<0?'-':'')+Math.abs(r).toLocaleString('es-AR')}
+function money(n){return isFinite(n)?S.mon+'\u00a0'+num(n):'—'}
+function pct(x){return isFinite(x)?(Math.round(x*1000)/10).toLocaleString('es-AR')+'%':'—'}
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function ini(n){var w=String(n).trim().split(/\s+/).filter(Boolean);if(!w.length)return '?';var u=w.length>1?w[w.length-1]:w[0];return u[0].toUpperCase()}
+function tween(el,to,fmt){
+  if(!el)return; if(!isFinite(to)){el.textContent='—';el._v=0;return}
+  var from=el._v||0;el._v=to;if(el._raf)cancelAnimationFrame(el._raf);
+  var t0=null,d=480;
+  function st(ts){if(!t0)t0=ts;var k=Math.min(1,(ts-t0)/d),e=1-Math.pow(1-k,3);
+    el.textContent=fmt(from+(to-from)*e);if(k<1)el._raf=requestAnimationFrame(st)}
+  el._raf=requestAnimationFrame(st);
+}
+function bar(id,frac,bad){var e=$(id);if(!e)return;e.style.width=Math.max(0,Math.min(1,frac||0))*100+'%';e.className=bad?'bad':''}
+function toast(t){var e=$('toast');e.textContent=t;e.className='on';setTimeout(function(){e.className=''},1800)}
+
+function field(label,path,val,o){o=o||{};
+  return '<div class="f"><label>'+label+'</label><div class="in">'+(o.pre?'<span>'+o.pre+'</span>':'')+
+  '<input type="number" inputmode="decimal" step="any" data-k="'+path+'" value="'+val+'">'+(o.suf?'<span>'+o.suf+'</span>':'')+'</div>'+(o.h?'<small>'+o.h+'</small>':'')+'</div>';
+}
+function setPath(path,v){
+  var a=path.split('.'),o=S;for(var i=0;i<a.length-1;i++)o=o[a[i]];o[a[a.length-1]]=v;
+}
+
+/* ---------- construcción ---------- */
+function buildInd(){var s=S.ind;
+  $('ind-fields').innerHTML=field('Monto objetivo (MO)','ind.mo',s.mo,{pre:'$',h:'El bono de quien cumple justo la meta esperada.'})+field('Parte variable (PV)','ind.pv',s.pv,{suf:'%',h:'Qué parte del bono depende del resultado. 100 = todo.'})+
+   field('Meta mínima','ind.mi',s.mi,{suf:'%',h:'Por debajo de esto no se paga nada.'})+field('Meta esperada','ind.me',s.me,{suf:'%',h:'Al llegar acá se paga el 100 % del bono.'})+
+   field('Meta sobresaliente','ind.ms',s.ms,{suf:'%',h:'Al llegar acá el bono sube hasta el tope.'})+field('Tope','ind.tope',s.tope,{suf:'%',h:'Lo máximo que se paga. 130 = un 30 % extra.'})+
+   field('Si falla la calidad, se paga el','ind.pen',s.pen,{suf:'%',h:'Solo esta parte del bono si no cumple la condición de calidad.'});
+  $('ind-list').innerHTML=s.people.map(function(p,i){
+   return '<div class="p"><div class="p-top"><div class="av">'+ini(p.n)+'</div><input class="nm" data-k="ind.people.'+i+'.n" data-s="1" value="'+esc(p.n)+'" placeholder="Nombre">'+
+   '<button class="x" data-act="del-ind" data-i="'+i+'" aria-label="Quitar">×</button></div>'+
+   '<div class="grid" style="margin-top:10px">'+field('Resultado logrado','ind.people.'+i+'.r',p.r,{suf:'%'})+
+   '<div class="sw"><input type="checkbox" data-k="ind.people.'+i+'.q" data-b="1" '+(p.q?'checked':'')+'>Cumple la calidad</div></div>'+
+   '<div class="res"><div><small>Se paga</small><div class="pr" id="ind-p-'+i+'">—</div></div><div class="big" id="ind-b-'+i+'">—</div></div>'+
+   '<div class="bar"><i id="ind-bar-'+i+'"></i></div><div class="say" id="ind-s-'+i+'"></div></div>';}).join('');
+}
+function buildEq(){var s=S.eq;
+  $('eq-fields').innerHTML=field('Meta del período','eq.meta',s.meta,{pre:'$',h:'Lo que el equipo tiene que vender.'})+field('Resultado (ventas)','eq.res',s.res,{pre:'$',h:'Lo que vendió de verdad.'})+
+   field('% que se reparte de lo que pase','eq.pct',s.pct,{suf:'%',h:'Del excedente, cuánto va al equipo.'})+field('Máximo de reclamos permitidos','eq.max',s.max,{h:'Condición de calidad: si se pasa, no hay bono.'})+field('Reclamos del período','eq.rec',s.rec,{h:'Cuántos hubo este mes.'});
+  $('eq-list').innerHTML=s.people.map(function(p,i){
+   return '<div class="p"><div class="p-top"><div class="av">'+ini(p.n)+'</div><input class="nm" data-k="eq.people.'+i+'.n" data-s="1" value="'+esc(p.n)+'" placeholder="Nombre">'+
+   '<button class="x" data-act="del-eq" data-i="'+i+'" aria-label="Quitar">×</button></div>'+
+   '<div class="grid" style="margin-top:10px">'+field('Factor de distribución (FD)','eq.people.'+i+'.f',p.f)+'<div></div></div>'+
+   '<div class="ln"><span>Partes iguales</span><b id="eq-ig-'+i+'">—</b></div>'+
+   '<div class="res" style="margin-top:8px"><div><small>Reparto por FD</small></div><div class="big" id="eq-fd-'+i+'">—</div></div>'+
+   '<div class="bar"><i id="eq-bar-'+i+'"></i></div></div>';}).join('');
+}
+function buildCom(){var s=S.com;
+  $('com-fields').innerHTML=field('Sueldo fijo','com.fijo',s.fijo,{pre:'$',h:'Lo que cobra siempre.'})+field('Variable objetivo (MO)','com.mo',s.mo,{pre:'$',h:'El variable si cumple justo la meta.'})+
+   field('Meta de ventas cobradas','com.meta',s.meta,{pre:'$',h:'Solo cuentan ventas cobradas y no devueltas.'})+field('Tope','com.tope',s.tope,{suf:'%',h:'Lo máximo del variable. 150 = 50 % extra.'})+
+   field('Meta mínima','com.mi',s.mi,{suf:'%',h:'Debajo de esto no hay variable.'})+field('Meta esperada','com.me',s.me,{suf:'%',h:'Se paga el 100 % del variable.'})+field('Meta sobresaliente','com.ms',s.ms,{suf:'%',h:'Desde acá sube hasta el tope.'});
+  $('com-list').innerHTML=s.people.map(function(p,i){
+   return '<div class="p"><div class="p-top"><div class="av">'+ini(p.n)+'</div><input class="nm" data-k="com.people.'+i+'.n" data-s="1" value="'+esc(p.n)+'" placeholder="Nombre">'+
+   '<button class="x" data-act="del-com" data-i="'+i+'" aria-label="Quitar">×</button></div>'+
+   '<div class="grid" style="margin-top:10px">'+field('Ventas cobradas','com.people.'+i+'.v',p.v,{pre:'$'})+'<div class="f"><label>Resultado (R)</label><div class="pr" id="com-r-'+i+'" style="padding-top:11px">—</div></div></div>'+
+   '<div class="ln"><span>Se paga del variable</span><b id="com-p-'+i+'">—</b></div>'+
+   '<div class="ln"><span>Variable</span><b id="com-v-'+i+'">—</b></div>'+
+   '<div class="res"><div><small>Gana en total</small></div><div class="big" id="com-t-'+i+'">—</div></div>'+
+   '<div class="bar"><i id="com-bar-'+i+'"></i></div><div class="say" id="com-s-'+i+'"></div></div>';}).join('');
+}
+function buildNom(){var n=S.nom;
+  $('nom-fields').innerHTML=field('Cargas sociales estimadas','nom.cargas',n.cargas,{suf:'%',h:'Preguntale el número real a tu contador.'})+field('Costo de ventas','nom.costo',n.costo,{suf:'%',h:'Qué parte de las ventas se va en costos.'})+
+   field('Límite: nómina sobre margen','nom.lim',n.lim,{suf:'%',h:'Como máximo. Si la nómina pesa más, no se paga.'})+field('Límite: cobertura de caja','nom.cob',n.cob,{suf:'x',h:'Como mínimo. 1,2 = la caja cubre 1,2 veces la nómina.'});
+  $('nom-list').innerHTML=n.esc.map(function(e,i){var k='nom.esc.'+i;
+   return '<div class="esc"><input class="nm" data-k="'+k+'.n" data-s="1" value="'+esc(e.n)+'">'+
+   '<div class="grid">'+field('Ventas (ingresos)',k+'.v',e.v,{pre:'$'})+field('Sueldos fijos (sin cargas)',k+'.s',e.s,{pre:'$'})+
+   field('Bonos del período',k+'.b',e.b,{pre:'$'})+field('Flujo de caja operativo',k+'.c',e.c,{pre:'$'})+'</div>'+
+   '<div class="verdict ok" id="nom-vd-'+i+'" style="margin-top:12px"><span class="e">✅</span><span id="nom-vt-'+i+'">—</span></div>'+
+   '<div class="met"><div class="t"><b>Nómina sobre margen bruto</b><span id="nom-sm-'+i+'">—</span></div><div class="bar"><i id="nom-bsm-'+i+'"></i><div class="mk" id="nom-msm-'+i+'"></div></div></div>'+
+   '<div class="met"><div class="t"><b>Cobertura de caja</b><span id="nom-cb-'+i+'">—</span></div><div class="bar"><i id="nom-bcb-'+i+'"></i><div class="mk" id="nom-mcb-'+i+'"></div></div></div>'+
+   '<div class="ln" style="margin-top:10px"><span>Nómina con cargas</span><b id="nom-n-'+i+'">—</b></div>'+
+   '<div class="ln"><span>Margen bruto</span><b id="nom-mg-'+i+'">—</b></div>'+
+   '<div class="ln"><span>Nómina sobre ingresos</span><b id="nom-si-'+i+'">—</b></div></div>';}).join('');
+}
+
+/* ---------- gráfico ---------- */
+function chartInd(){
+  var s=S.ind,mi=s.mi/100,me=s.me/100,ms=s.ms/100,tp=s.tope/100;
+  var maxR=Math.max.apply(null,[0].concat(s.people.map(function(p){return p.r/100})));
+  var minR=s.people.length?Math.min.apply(null,s.people.map(function(p){return p.r/100})):mi;
+  var x0=Math.max(0,Math.min(mi,minR)-0.12),xm=Math.max(ms+0.1,maxR+0.05,1.05),ym=Math.max(tp,1)*1.14;
+  var W=320,H=188,l=36,r=10,t=12,b=38;
+  function X(v){return l+((v-x0)/(xm-x0))*(W-l-r)} function Y(v){return H-b-(v/ym)*(H-t-b)}
+  var d='';for(var i=0;i<=100;i++){var v=x0+(xm-x0)*i/100;d+=(i?'L':'M')+X(v).toFixed(1)+' '+Y(PR(v,mi,me,ms,tp)).toFixed(1)}
+  var area=d+'L'+X(xm).toFixed(1)+' '+Y(0)+'L'+X(x0)+' '+Y(0)+'Z';
+  var g='';
+  [[0,'0%'],[1,'100%'],[tp,pct(tp)]].forEach(function(a){g+='<line x1="'+l+'" x2="'+(W-r)+'" y1="'+Y(a[0])+'" y2="'+Y(a[0])+'" stroke="rgba(255,255,255,.12)" stroke-dasharray="3 4"/><text x="'+(l-5)+'" y="'+(Y(a[0])+3)+'" fill="#9aa7c7" font-size="9" text-anchor="end">'+a[1]+'</text>'});
+  [[mi,'mín',0],[me,'meta',1],[ms,'sobre',0]].forEach(function(a){g+='<line x1="'+X(a[0])+'" x2="'+X(a[0])+'" y1="'+t+'" y2="'+Y(0)+'" stroke="rgba(52,211,192,.4)" stroke-dasharray="2 4"/><text x="'+X(a[0])+'" y="'+(H-20+a[2]*12)+'" fill="#34d3c0" font-size="9" text-anchor="middle">'+a[1]+' '+pct(a[0])+'</text>'});
+  var dots=s.people.map(function(p){var R=p.r/100,P=PR(R,mi,me,ms,tp),cx=X(R),cy=Y(P);
+    return '<g class="dot" style="transform-origin:'+cx+'px '+cy+'px"><circle cx="'+cx+'" cy="'+cy+'" r="8" fill="#f6c453" stroke="#0a1124" stroke-width="2"/><text x="'+cx+'" y="'+(cy+3.4)+'" fill="#10182f" font-size="9.5" font-weight="800" text-anchor="middle">'+esc(ini(p.n))+'</text></g>'}).join('');
+  $('ind-chart').innerHTML='<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="Curva del bono"><defs><linearGradient id="gr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6c453" stop-opacity=".45"/><stop offset="1" stop-color="#34d3c0" stop-opacity=".04"/></linearGradient></defs>'+g+
+   '<path d="'+area+'" fill="url(#gr)"/><path d="'+d+'" fill="none" stroke="#f6c453" stroke-width="2.4" stroke-linejoin="round"/>'+dots+'</svg>';
+}
+
+/* ---------- refrescar ---------- */
+function refInd(){var s=S.ind,c=calcInd(s);
+  s.people.forEach(function(p,i){var r=c.rows[i];tween($('ind-p-'+i),r.P,pct);tween($('ind-b-'+i),r.b,money);bar('ind-bar-'+i,c.max?r.b/(c.base*(s.tope/100)):0,r.b===0);
+    var R=p.r/100,tx,cl='';
+    if(R<s.mi/100){tx='Logró '+pct(R)+': no llega a la mínima ('+pct(s.mi/100)+'), así que este período no cobra bono.';cl=' no'}
+    else if(R<s.me/100){tx='Logró '+pct(R)+': pasó la mínima pero no la esperada. Cobra el '+pct(r.P)+' del bono.'}
+    else if(R<=s.ms/100){tx='Logró '+pct(R)+': cumplió la meta. Cobra el '+pct(r.P)+' del bono.'}
+    else{tx='Logró '+pct(R)+': llegó al tope. Cobra el '+pct(r.P)+' del bono.';cl=' top'}
+    if(!p.q&&r.P>0)tx+=' Como no cumplió la calidad, se paga solo el '+s.pen+' % de eso.';
+    var se=$('ind-s-'+i);se.className='say'+cl;se.textContent=tx});
+  tween($('ind-tot'),c.tot,money);tween($('ind-max'),c.max,money);
+  $('ind-pctmax').textContent=c.max?'Con estos resultados se paga el '+pct(c.tot/c.max)+' de lo máximo posible.':'';
+  var w=$('ind-warn'),bad=!(s.mi<s.me&&s.me<s.ms&&s.tope>=100);
+  w.className='warn'+(bad?' on':'');w.textContent=bad?'Revisá las metas: tienen que ir de menor a mayor (mínima, esperada, sobresaliente) y el tope no puede ser menor a 100%.':'';
+  chartInd();
+}
+function refEq(){var s=S.eq,c=calcEq(s);
+  tween($('eq-exc'),c.exc,money);tween($('eq-bolsa'),c.bolsa,money);
+  var v=$('eq-verdict');v.className='verdict '+(c.pagar?'ok':'no');v.firstChild.textContent=c.pagar?'✅':'⛔';$('eq-vtxt').textContent=c.razon;
+  var mx=Math.max.apply(null,[0].concat(c.rows.map(function(r){return r.fd})));
+  s.people.forEach(function(p,i){tween($('eq-ig-'+i),c.rows[i].ig,money);tween($('eq-fd-'+i),c.rows[i].fd,money);bar('eq-bar-'+i,mx?c.rows[i].fd/mx:0,!c.pagar)});
+}
+function refCom(){var s=S.com,c=calcCom(s);
+  tween($('com-max'),c.max,money);
+  s.people.forEach(function(p,i){var r=c.rows[i];tween($('com-r-'+i),r.R,pct);tween($('com-p-'+i),r.P,pct);tween($('com-v-'+i),r.v,money);tween($('com-t-'+i),r.t,money);bar('com-bar-'+i,c.max?r.t/c.max:0,false);
+    var tx,cl='';
+    if(r.R<s.mi/100){tx='Llegó al '+pct(r.R)+' de la meta: no llega a la mínima, cobra solo el sueldo fijo.';cl=' no'}
+    else if(r.R<s.me/100){tx='Llegó al '+pct(r.R)+' de la meta: cobra una parte del variable ('+pct(r.P)+').'}
+    else if(r.R<=s.ms/100){tx='Llegó al '+pct(r.R)+' de la meta: cumplió y cobra el '+pct(r.P)+' del variable.'}
+    else{tx='Llegó al '+pct(r.R)+' de la meta: tope del variable.';cl=' top'}
+    var se=$('com-s-'+i);se.className='say'+cl;se.textContent=tx});
+  var w=$('com-warn'),bad=!(s.mi<s.me&&s.me<s.ms&&s.tope>=100);
+  w.className='warn'+(bad?' on':'');w.textContent=bad?'Revisá las metas: mínima < esperada < sobresaliente, y el tope no puede ser menor a 100%.':'';
+}
+function refNom(){var n=S.nom;
+  n.esc.forEach(function(e,i){var c=calcNom(n,e);
+    var v=$('nom-vd-'+i);v.className='verdict '+(c.ok?'ok':'no');v.firstChild.textContent=c.ok?'✅':'⛔';$('nom-vt-'+i).textContent=c.ok?'Sí se puede pagar el bono':'No: revisá margen y caja';
+    $('nom-sm-'+i).textContent=pct(c.sm)+' (límite '+n.lim+'%)';$('nom-cb-'+i).textContent=(isFinite(c.cob)?c.cob.toFixed(2).replace('.',','):'—')+'x (mínimo '+String(n.cob).replace('.',',')+'x)';
+    var lim=n.lim/100,sc=lim*1.4;bar('nom-bsm-'+i,c.sm/sc,c.sm>lim);$('nom-msm-'+i).style.left=(lim/sc*100)+'%';
+    var sc2=n.cob*1.6;bar('nom-bcb-'+i,c.cob/sc2,c.cob<n.cob);$('nom-mcb-'+i).style.left=(n.cob/sc2*100)+'%';
+    $('nom-n-'+i).textContent=money(c.nom);$('nom-mg-'+i).textContent=money(c.mg);$('nom-si-'+i).textContent=pct(c.si);});
+}
+function refresh(){refInd();refEq();refCom();refNom()}
+function buildAll(){buildInd();buildEq();buildCom();buildNom();$('mon').value=S.mon;refresh()}
+
+/* ---------- eventos ---------- */
+document.addEventListener('input',function(ev){
+  var t=ev.target;if(!t.dataset||!t.dataset.k)return;
+  var v=t.dataset.s?t.value:(t.dataset.b?(t.checked?1:0):(t.value===''?0:parseFloat(t.value)));
+  if(!t.dataset.s&&!t.dataset.b&&!isFinite(v))v=0;
+  setPath(t.dataset.k,v);
+  if(t.dataset.s){var av=t.closest('.p');if(av)av.querySelector('.av').textContent=ini(v)}
+  save();refresh();
+});
+$('mon').addEventListener('change',function(){S.mon=this.value;save();refresh()});
+var panels=['inicio','ind','eq','com','nom'];
+function go(tab){
+  panels.forEach(function(p){$('p-'+p).classList.toggle('on',p===tab)});
+  document.querySelectorAll('nav button').forEach(function(b){b.classList.toggle('on',b.dataset.tab===tab)});
+  window.scrollTo(0,0);
+}
+document.addEventListener('click',function(ev){
+  var b=ev.target.closest('[data-tab],[data-act],#reset');if(!b)return;
+  if(b.dataset.tab){go(b.dataset.tab);return}
+  if(b.id==='reset'){if(confirm('¿Volver a los ejemplos de la guía? Se pierden tus números.')){var m=S.mon;S=EJ();S.mon=m;save();buildAll();toast('Listo: ejemplos de la guía')}return}
+  var a=b.dataset.act,i=+b.dataset.i;
+  if(a==='add-ind'){S.ind.people.push({n:'Persona '+(S.ind.people.length+1),r:90,q:1});buildInd();refresh()}
+  else if(a==='del-ind'){S.ind.people.splice(i,1);buildInd();refresh()}
+  else if(a==='add-eq'){S.eq.people.push({n:'Persona '+(S.eq.people.length+1),f:1});buildEq();refresh()}
+  else if(a==='del-eq'){S.eq.people.splice(i,1);buildEq();refresh()}
+  else if(a==='add-com'){S.com.people.push({n:'Vendedor '+(S.com.people.length+1),v:200000});buildCom();refresh()}
+  else if(a==='del-com'){S.com.people.splice(i,1);buildCom();refresh()}
+  else if(a.indexOf('copy-')===0){copy(a.slice(5));return}
+  save();
+});
+function copy(k){
+  var t='';
+  if(k==='ind'){var c=calcInd(S.ind);t='Bono por tramos\n'+S.ind.people.map(function(p,i){return '• '+p.n+': resultado '+p.r+'% → paga '+pct(c.rows[i].P)+' → '+money(c.rows[i].b)}).join('\n')+'\nTotal a pagar: '+money(c.tot)+'\nCosto máximo posible: '+money(c.max)}
+  if(k==='eq'){var e=calcEq(S.eq);t='Bono de equipo\nLo que pasó la meta: '+money(e.exc)+'\nBolsa: '+money(e.bolsa)+' ('+e.razon+')\n'+S.eq.people.map(function(p,i){return '• '+p.n+': partes iguales '+money(e.rows[i].ig)+' · por FD '+money(e.rows[i].fd)}).join('\n')}
+  if(k==='com'){var m=calcCom(S.com);t='Sueldo fijo + variable\n'+S.com.people.map(function(p,i){return '• '+p.n+': ventas '+money(p.v)+' → variable '+money(m.rows[i].v)+' → gana '+money(m.rows[i].t)}).join('\n')+'\nMáximo por persona: '+money(m.max)}
+  if(k==='nom'){t='Control de nómina\n'+S.nom.esc.map(function(e){var c=calcNom(S.nom,e);return '• '+e.n+': nómina '+money(c.nom)+' · sobre margen '+pct(c.sm)+' · cobertura '+c.cob.toFixed(2)+'x → '+(c.ok?'SÍ se puede pagar':'NO, revisar')}).join('\n')}
+  t+='\n\nHecho con la Calculadora de bonos · Fórmulas de Gestión';
+  function ok(){toast('Resumen copiado')}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(ok,function(){fb()})}else fb();
+  function fb(){var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');ok()}catch(e){toast('No se pudo copiar')}document.body.removeChild(a)}
+}
+buildAll();
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){navigator.serviceWorker.register('sw.js').catch(function(){})}
+</script>
+</body>
+</html>
