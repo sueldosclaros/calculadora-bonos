@@ -132,8 +132,8 @@ svg text{font-family:inherit}
   <!-- INICIO -->
   <section class="panel on" id="p-inicio">
     <div class="card hero">
-      <h2>Calculá bonos y sueldos con el método del libro</h2>
-      <p>Cargá tus números, cambiá cualquier dato y mirá cómo se mueve el resultado al instante. Los ejemplos que ves vienen del libro: cambialos por los de tu negocio.</p>
+      <h2>Calcula bonos y sueldos con el método del libro</h2>
+      <p>Carga tus números, cambia cualquier dato y mira cómo se mueve el resultado al instante. Los ejemplos que ves vienen del libro: cámbialos por los de tu negocio.</p>
       <div class="formula"><b>Bono = MO × PV × P(R)</b>
         <small>MO: monto objetivo · PV: parte variable · P(R): porcentaje que se paga según el resultado que logró la persona.</small></div>
     </div>
@@ -145,7 +145,7 @@ svg text{font-family:inherit}
     </div>
     <div class="card">
       <h2>Cómo se usa</h2>
-      <p class="sub" style="margin-bottom:0">1. Elegí una herramienta abajo.<br>2. Cambiá los números: se guardan solos en tu teléfono.<br>3. Los porcentajes se escriben sin el signo (por ejemplo 90).<br>4. Elegí tu moneda arriba a la derecha.</p>
+      <p class="sub" style="margin-bottom:0">1. Elige una herramienta abajo.<br>2. Cambia los números: se guardan solos en tu teléfono.<br>3. Los porcentajes se escriben sin el signo (por ejemplo 90).<br>4. Elige tu moneda arriba a la derecha.</p>
     </div>
     <button class="btn gh" id="reset">Volver a los ejemplos del libro</button>
     <p class="note">Es una herramienta de método. No reemplaza a tu contador ni lo que fije la ley de tu país: los bonos pueden tener cargas sociales e impuestos.</p>
@@ -276,8 +276,8 @@ function setPath(path,v){
 /* ---------- construcción ---------- */
 function buildInd(){var s=S.ind;
   $('ind-fields').innerHTML=field('Monto objetivo (MO)','ind.mo',s.mo,{pre:'$',h:'El bono de quien cumple justo la meta esperada.'})+field('Parte variable (PV)','ind.pv',s.pv,{suf:'%',h:'Qué parte del bono depende del resultado. 100 = todo.'})+
-   field('Meta mínima','ind.mi',s.mi,{suf:'%',h:'Por debajo de esto no se paga nada.'})+field('Meta esperada','ind.me',s.me,{suf:'%',h:'Al llegar acá se paga el 100 % del bono.'})+
-   field('Meta sobresaliente','ind.ms',s.ms,{suf:'%',h:'Al llegar acá el bono sube hasta el tope.'})+field('Tope','ind.tope',s.tope,{suf:'%',h:'Lo máximo que se paga. 130 = un 30 % extra.'})+
+   field('Meta mínima','ind.mi',s.mi,{suf:'%',h:'Por debajo de esto no se paga nada.'})+field('Meta esperada','ind.me',s.me,{suf:'%',h:'Al llegar aquí se paga el 100 % del bono.'})+
+   field('Meta sobresaliente','ind.ms',s.ms,{suf:'%',h:'Al llegar aquí el bono sube hasta el tope.'})+field('Tope','ind.tope',s.tope,{suf:'%',h:'Lo máximo que se paga. 130 = un 30 % extra.'})+
    field('Si falla la calidad, se paga el','ind.pen',s.pen,{suf:'%',h:'Solo esta parte del bono si no cumple la condición de calidad.'});
   $('ind-list').innerHTML=s.people.map(function(p,i){
    return '<div class="p"><div class="p-top"><div class="av">'+ini(p.n)+'</div><input class="nm" data-k="ind.people.'+i+'.n" data-s="1" value="'+esc(p.n)+'" placeholder="Nombre">'+
@@ -301,7 +301,7 @@ function buildEq(){var s=S.eq;
 function buildCom(){var s=S.com;
   $('com-fields').innerHTML=field('Sueldo fijo','com.fijo',s.fijo,{pre:'$',h:'Lo que cobra siempre.'})+field('Variable objetivo (MO)','com.mo',s.mo,{pre:'$',h:'El variable si cumple justo la meta.'})+
    field('Meta de ventas cobradas','com.meta',s.meta,{pre:'$',h:'Solo cuentan ventas cobradas y no devueltas.'})+field('Tope','com.tope',s.tope,{suf:'%',h:'Lo máximo del variable. 150 = 50 % extra.'})+
-   field('Meta mínima','com.mi',s.mi,{suf:'%',h:'Debajo de esto no hay variable.'})+field('Meta esperada','com.me',s.me,{suf:'%',h:'Se paga el 100 % del variable.'})+field('Meta sobresaliente','com.ms',s.ms,{suf:'%',h:'Desde acá sube hasta el tope.'});
+   field('Meta mínima','com.mi',s.mi,{suf:'%',h:'Debajo de esto no hay variable.'})+field('Meta esperada','com.me',s.me,{suf:'%',h:'Se paga el 100 % del variable.'})+field('Meta sobresaliente','com.ms',s.ms,{suf:'%',h:'Desde aquí sube hasta el tope.'});
   $('com-list').innerHTML=s.people.map(function(p,i){
    return '<div class="p"><div class="p-top"><div class="av">'+ini(p.n)+'</div><input class="nm" data-k="com.people.'+i+'.n" data-s="1" value="'+esc(p.n)+'" placeholder="Nombre">'+
    '<button class="x" data-act="del-com" data-i="'+i+'" aria-label="Quitar">×</button></div>'+
@@ -312,7 +312,7 @@ function buildCom(){var s=S.com;
    '<div class="bar"><i id="com-bar-'+i+'"></i></div><div class="say" id="com-s-'+i+'"></div></div>';}).join('');
 }
 function buildNom(){var n=S.nom;
-  $('nom-fields').innerHTML=field('Cargas sociales estimadas','nom.cargas',n.cargas,{suf:'%',h:'Preguntale el número real a tu contador.'})+field('Costo de ventas','nom.costo',n.costo,{suf:'%',h:'Qué parte de las ventas se va en costos.'})+
+  $('nom-fields').innerHTML=field('Cargas sociales estimadas','nom.cargas',n.cargas,{suf:'%',h:'Pregúntale el número real a tu contador.'})+field('Costo de ventas','nom.costo',n.costo,{suf:'%',h:'Qué parte de las ventas se va en costos.'})+
    field('Límite: nómina sobre margen','nom.lim',n.lim,{suf:'%',h:'Como máximo. Si la nómina pesa más, no se paga.'})+field('Límite: cobertura de caja','nom.cob',n.cob,{suf:'x',h:'Como mínimo. 1,2 = la caja cubre 1,2 veces la nómina.'});
   $('nom-list').innerHTML=n.esc.map(function(e,i){var k='nom.esc.'+i;
    return '<div class="esc"><input class="nm" data-k="'+k+'.n" data-s="1" value="'+esc(e.n)+'">'+
@@ -358,7 +358,7 @@ function refInd(){var s=S.ind,c=calcInd(s);
   tween($('ind-tot'),c.tot,money);tween($('ind-max'),c.max,money);
   $('ind-pctmax').textContent=c.max?'Con estos resultados se paga el '+pct(c.tot/c.max)+' de lo máximo posible.':'';
   var w=$('ind-warn'),bad=!(s.mi<s.me&&s.me<s.ms&&s.tope>=100);
-  w.className='warn'+(bad?' on':'');w.textContent=bad?'Revisá las metas: tienen que ir de menor a mayor (mínima, esperada, sobresaliente) y el tope no puede ser menor a 100%.':'';
+  w.className='warn'+(bad?' on':'');w.textContent=bad?'Revisa las metas: tienen que ir de menor a mayor (mínima, esperada, sobresaliente) y el tope no puede ser menor a 100%.':'';
   chartInd();
 }
 function refEq(){var s=S.eq,c=calcEq(s);
@@ -377,7 +377,7 @@ function refCom(){var s=S.com,c=calcCom(s);
     else{tx='Llegó al '+pct(r.R)+' de la meta: tope del variable.';cl=' top'}
     var se=$('com-s-'+i);se.className='say'+cl;se.textContent=tx});
   var w=$('com-warn'),bad=!(s.mi<s.me&&s.me<s.ms&&s.tope>=100);
-  w.className='warn'+(bad?' on':'');w.textContent=bad?'Revisá las metas: mínima < esperada < sobresaliente, y el tope no puede ser menor a 100%.':'';
+  w.className='warn'+(bad?' on':'');w.textContent=bad?'Revisa las metas: mínima < esperada < sobresaliente, y el tope no puede ser menor a 100%.':'';
 }
 function refNom(){var n=S.nom;
   n.esc.forEach(function(e,i){var c=calcNom(n,e);
